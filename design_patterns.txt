@@ -1,0 +1,31 @@
+Important design patterns in HomeExam/code (Java):
+
+1. Strategy Pattern
+   - boomerang.scoring.ScoringRule interface with multiple implementations (ActivityTableRule, PairRule, RegionBonusRule, TouristSitesRule, ValueSumRule, ThrowCatchDifferenceRule, DoubleUpToSevenRule).
+   - boomerang.game.PassingStrategy interface for passing hands (requirement 13).
+   - boomerang.player.PlayerController abstraction; BotController vs human controllers.
+
+2. Template Method Pattern
+   - boomerang.scoring.ChoiceScoringRule defines skeleton of scoring; subclasses fill steps.
+   - boomerang.scoring.BonusRule / BonusTracker coordinate bonus application.
+
+3. Observer Pattern
+   - boomerang.event.EventBus publishes typed GameEvent; GameEventListener subscribers (players, UIs) receive updates.
+
+4. Factory Method / Abstract Factory (Edition abstraction)
+   - boomerang.edition.Edition interface; australia.AustraliaEdition implements it. New editions are new implementations (requirement 14). Edition provides cards, regions, scoring rules, tie-break.
+
+5. MVC / Separation of Concerns
+   - model: cards, regions, deck, player state, score sheet, results.
+   - ui: ClientView, ConsoleView handle I/O and validated input.
+   - game: flow, passing, winner.
+   - network: server, client, typed messages.
+
+6. Singleton-ish / Service
+   - EventBus likely central dispatcher.
+
+7. Value Object / Immutable data
+   - Card, ScoreOption, RoundContext carry data.
+
+8. Command / Typed Messages
+   - network typed messages for client-server communication.

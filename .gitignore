@@ -1,0 +1,11 @@
+# Generated build and coverage output
+out/
+coverage/
+jacoco.exec
+
+# Local AI tooling history (contains API-key fragments)
+.aider.chat.history.md
+.aider.input.history
+
+# Internal working documents
+PROJECT_REVIEW.md

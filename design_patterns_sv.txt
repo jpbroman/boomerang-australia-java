@@ -1,0 +1,31 @@
+Viktiga designmönster i HomeExam/code (Java):
+
+1. Strategy-mönstret (Strategi)
+   - Gränssnittet boomerang.scoring.ScoringRule med flera implementationer (ActivityTableRule, PairRule, RegionBonusRule, TouristSitesRule, ValueSumRule, ThrowCatchDifferenceRule, DoubleUpToSevenRule).
+   - Gränssnittet boomerang.game.PassingStrategy för att skicka händer (krav 13).
+   - Abstraktionen boomerang.player.PlayerController; BotController kontra mänskliga styrenheter.
+
+2. Template Method-mönstret (Mallmetod)
+   - boomerang.scoring.ChoiceScoringRule definierar stommen för poängberäkning; subklasser fyller i stegen.
+   - boomerang.scoring.BonusRule / BonusTracker koordinerar bonusapplicering.
+
+3. Observer-mönstret (Observatör)
+   - boomerang.event.EventBus publicerar typade GameEvent; GameEventListener-prenumeranter (spelare, UI) tar emot uppdateringar.
+
+4. Factory Method / Abstract Factory (Edition-abstraktionen)
+   - Gränssnittet boomerang.edition.Edition; australia.AustraliaEdition implementerar det. Nya upplagor är nya implementationer (krav 14). Edition tillhandahåller kort, regioner, poängregler, tie-break.
+
+5. MVC / Separation of Concerns (Separation av ansvar)
+   - model: kort, regioner, kortlek, spelarstatus, poängblad, resultat.
+   - ui: ClientView, ConsoleView hanterar I/O och validerad inmatning.
+   - game: flöde, passning, vinnare.
+   - network: server, klient, typade meddelanden.
+
+6. Singleton-liknande / Tjänst
+   - EventBus är central distributör.
+
+7. Value Object / Oföränderliga data
+   - Card, ScoreOption, RoundContext bär data.
+
+8. Command / Typade meddelanden
+   - Typade nätverksmeddelanden för klient-server-kommunikation.
