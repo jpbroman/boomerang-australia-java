@@ -1,6 +1,11 @@
 package boomerang.app;
 
+import boomerang.edition.Edition;
 import boomerang.edition.australia.AustraliaEdition;
+import boomerang.edition.europe.EuropeEdition;
+import boomerang.game.AlternatingPassing;
+import boomerang.game.NextPlayerPassing;
+import boomerang.game.PassingStrategy;
 import boomerang.network.GameClient;
 import boomerang.network.GameServer;
 import boomerang.ui.ConsoleView;
@@ -16,8 +21,11 @@ public final class Main {
 
     static final String USAGE = """
             Usage:
-              Server: java BoomerangAustralia [#Players] [#Bots]   (example: java BoomerangAustralia 2 0)
-              Client: java BoomerangAustralia [IP-address]         (example: java BoomerangAustralia 127.0.0.1)
+              Server: java BoomerangAustralia [#Players] [#Bots] [australia|europe] [--alternate]
+                      Example: java BoomerangAustralia 2 0 europe
+              Client: java BoomerangAustralia [IP-address]
+                      Example: java BoomerangAustralia 127.0.0.1
+            The edition defaults to australia. --alternate enables Europe's direction variant.
             The game is for 2-4 players in total (players + bots).
             Start the server first; it waits until all network players have connected.""";
 
@@ -49,11 +57,17 @@ public final class Main {
     }
 
     private static void runServer(LaunchOptions.ServerOptions options) throws IOException {
-        GameServer server = new GameServer(new AustraliaEdition(), options.humans(), options.bots(),
+        Edition edition = switch (options.edition()) {
+            case AUSTRALIA -> new AustraliaEdition();
+            case EUROPE -> new EuropeEdition();
+        };
+        PassingStrategy passing = options.alternatePassing()
+                ? new AlternatingPassing() : new NextPlayerPassing();
+        GameServer server = new GameServer(edition, options.humans(), options.bots(), passing,
                 new Random(), System.out);
         int port = server.bind(GameServer.DEFAULT_PORT);
-        System.out.println("Server started on port " + port + " for " + options.humans() + " player(s) and "
-                + options.bots() + " bot(s).");
+        System.out.println("Server started on port " + port + " for " + edition.name() + ", "
+                + options.humans() + " player(s) and " + options.bots() + " bot(s).");
         server.run();
         System.out.println("The game is over.");
     }

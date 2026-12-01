@@ -5,6 +5,7 @@ import boomerang.event.EventBus;
 import boomerang.event.GameEvent;
 import boomerang.game.Game;
 import boomerang.game.NextPlayerPassing;
+import boomerang.game.PassingStrategy;
 import boomerang.game.PlayerSeat;
 import boomerang.model.PlayerResult;
 import boomerang.model.PlayerState;
@@ -33,14 +34,21 @@ public final class GameServer {
     private final Edition edition;
     private final int humans;
     private final int bots;
+    private final PassingStrategy passing;
     private final Random random;
     private final PrintStream log;
     private ServerSocket serverSocket;
 
     public GameServer(Edition edition, int humans, int bots, Random random, PrintStream log) {
+        this(edition, humans, bots, new NextPlayerPassing(), random, log);
+    }
+
+    public GameServer(Edition edition, int humans, int bots, PassingStrategy passing,
+                      Random random, PrintStream log) {
         this.edition = Objects.requireNonNull(edition, "edition");
         this.humans = humans;
         this.bots = bots;
+        this.passing = Objects.requireNonNull(passing, "passing");
         this.random = Objects.requireNonNull(random, "random");
         this.log = Objects.requireNonNull(log, "log");
     }
@@ -81,7 +89,7 @@ public final class GameServer {
                 log.println("Player " + id + " is a bot.");
             }
             events.subscribe(this::logProgress);
-            List<PlayerResult> ranking = new Game(edition, seats, new NextPlayerPassing(), events, random).play();
+            List<PlayerResult> ranking = new Game(edition, seats, passing, events, random).play();
             for (Connection connection : connections) {
                 try {
                     connection.finish();

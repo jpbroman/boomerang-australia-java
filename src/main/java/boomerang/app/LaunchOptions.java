@@ -14,8 +14,28 @@ public sealed interface LaunchOptions {
     int MIN_PLAYERS = 2;
     int MAX_PLAYERS = 4;
 
+    /** The editions that can be selected on the command line. */
+    enum EditionId {
+        AUSTRALIA,
+        EUROPE;
+
+        static EditionId parse(String value) {
+            return switch (value.trim().toLowerCase()) {
+                case "australia" -> AUSTRALIA;
+                case "europe" -> EUROPE;
+                default -> throw new IllegalArgumentException("Unknown edition: \"" + value + "\".");
+            };
+        }
+    }
+
     /** Start a server for {@code humans} network players and {@code bots} bots. */
-    record ServerOptions(int humans, int bots) implements LaunchOptions {
+    record ServerOptions(int humans, int bots, EditionId edition, boolean alternatePassing)
+            implements LaunchOptions {
+
+        public ServerOptions(int humans, int bots) {
+            this(humans, bots, EditionId.AUSTRALIA, false);
+        }
+
         public int totalPlayers() {
             return humans + bots;
         }
@@ -38,7 +58,7 @@ public sealed interface LaunchOptions {
             }
             return new ClientOptions(host);
         }
-        if (args.length == 2) {
+        if (args.length >= 2 && args.length <= 4) {
             int humans = parseCount(args[0], "#Players");
             int bots = parseCount(args[1], "#Bots");
             int total = humans + bots;
@@ -47,9 +67,17 @@ public sealed interface LaunchOptions {
                 throw new IllegalArgumentException("The game is for " + MIN_PLAYERS + "-" + MAX_PLAYERS
                         + " players in total (players + bots), but " + total + " were given.");
             }
-            return new ServerOptions(humans, bots);
+            EditionId edition = args.length >= 3 ? EditionId.parse(args[2]) : EditionId.AUSTRALIA;
+            boolean alternate = false;
+            if (args.length == 4) {
+                if (!"--alternate".equalsIgnoreCase(args[3].trim())) {
+                    throw new IllegalArgumentException("Unknown option: \"" + args[3] + "\".");
+                }
+                alternate = true;
+            }
+            return new ServerOptions(humans, bots, edition, alternate);
         }
-        throw new IllegalArgumentException("Expected 1 argument (client) or 2 arguments (server), but got "
+        throw new IllegalArgumentException("Expected 1 argument (client) or 2-4 arguments (server), but got "
                 + args.length + ".");
     }
 

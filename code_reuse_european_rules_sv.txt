@@ -1,0 +1,28 @@
+Kodåteranvändning vid implementering av europeiska regler (Boomerang Europe)
+
+Design: Edition-abstraktionen (boomerang.edition.Edition).
+- Gemensam kärna: game/, scoring/, player/, network/, ui/ återanvänds oförändrad.
+- AustraliaEdition implementerar Edition med australiensiska kort, regioner, poängregler, tie-break.
+- En ny EuropeanEdition implementerar samma Edition-gränssnitt med europeiska kort/regioner/regler.
+- Polymorfism: spelet beror på Edition, inte konkret upplaga -> minimal kodändring.
+
+Diagram (ASCII):
+
++-------------------+        +----------------------+
+|   Game (kärna)    |------->|      Edition         |
+|  (spelflöde,      |        |  (gränssnitt)        |
+|   passning, vinnare)|      +----------------------+
++-------------------+               ^          ^
+                                    |          |
+                    +---------------+          +----------------+
+                    |                                        |
+          +-------------------+                    +-------------------+
+          | AustraliaEdition  |                    | EuropeanEdition   |
+          | (kort, regioner,  |                    | (kort, regioner,  |
+          |  poäng, tie-break)|                    |  poäng, tie-break)|
+          +-------------------+                    +-------------------+
+
+Återanvändning:
+- ScoringRule-strategier kan återanvändas om reglerna matchar; annars nya implementationer.
+- Deck, model, network, UI återanvänds.
+- Endast Edition-implementationen är ny.

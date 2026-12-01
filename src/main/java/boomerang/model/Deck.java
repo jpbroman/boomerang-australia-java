@@ -43,6 +43,11 @@ public final class Deck {
         return top;
     }
 
+    /** Cards still in the deck, in deal order. Used to carry unused cards to the next round. */
+    public List<Card> remaining() {
+        return List.copyOf(cards);
+    }
+
     public int size() {
         return cards.size();
     }

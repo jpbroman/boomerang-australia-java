@@ -62,8 +62,30 @@ public class LaunchOptionsTest {
     }
 
     @Test
+    public void theEditionDefaultsToAustralia() {
+        LaunchOptions.ServerOptions options = (LaunchOptions.ServerOptions) parse("2", "0");
+        assertEquals(LaunchOptions.EditionId.AUSTRALIA, options.edition());
+        assertEquals(false, options.alternatePassing());
+    }
+
+    @Test
+    public void europeAndItsDirectionVariantCanBeSelected() {
+        LaunchOptions.ServerOptions options = (LaunchOptions.ServerOptions)
+                parse("1", "1", "europe", "--alternate");
+        assertEquals(LaunchOptions.EditionId.EUROPE, options.edition());
+        assertEquals(true, options.alternatePassing());
+    }
+
+    @Test
+    public void anUnknownEditionOrOptionIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> parse("2", "0", "usa"));
+        assertThrows(IllegalArgumentException.class, () -> parse("2", "0", "europe", "--wrong"));
+    }
+
+    @Test
     public void wrongNumberOfArgumentsIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> parse());
         assertThrows(IllegalArgumentException.class, () -> parse("1", "1", "1"));
+        assertThrows(IllegalArgumentException.class, () -> parse("1", "1", "europe", "--alternate", "extra"));
     }
 }

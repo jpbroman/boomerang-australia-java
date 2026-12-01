@@ -16,6 +16,7 @@ import boomerang.scoring.RoundContext;
 import boomerang.scoring.ScoreOption;
 import boomerang.scoring.ScoringRule;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -37,6 +38,7 @@ final class Round {
     private final EventBus events;
     private final BonusTracker bonusTracker;
     private final Random random;
+    private List<Card> unusedFromPreviousRound = List.of();
 
     Round(Edition edition, List<PlayerSeat> seats, PassingStrategy passing, EventBus events,
           BonusTracker bonusTracker, Random random) {
@@ -64,14 +66,22 @@ final class Round {
         score(round);                                      // requirement 10
     }
 
-    /** Requirements 2-4 and 11: a full, freshly shuffled deck every round, seven cards each. */
+    /**
+     * Requirements 2-4 and 11: seven cards each. With fewer than four players the
+     * undealt cards are kept face down and dealt first in the next round.
+     */
     private void dealHands() {
-        Deck deck = new Deck(edition.cards(), random);
-        deck.shuffle();
+        List<Card> used = new ArrayList<>(edition.cards());
+        used.removeAll(unusedFromPreviousRound);
+        Collections.shuffle(used, random);
+        List<Card> ordered = new ArrayList<>(unusedFromPreviousRound);
+        ordered.addAll(used);
+        Deck deck = new Deck(ordered, random);
         for (PlayerSeat seat : seats) {
             seat.state().clearRoundCards();
             seat.state().receiveHand(deck.deal(edition.handSize()));
         }
+        unusedFromPreviousRound = deck.remaining();
     }
 
     /** Requirement 5: each player picks a Throw card, which stays hidden from the others. */
