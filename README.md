@@ -31,6 +31,20 @@ Under spelet skriver man bokstaven för det kort man vill välja (t.ex. `K`). En
 bokstav som inte finns på handen avvisas, och man får frågan igen. Om en klient
 tappar anslutningen tar en bot över, och spelet slutförs.
 
+## Grafiskt gränssnitt och webb-UI
+
+Förutom Java-serialisering talar servern **v1 UI-protokollet**, samma protokoll
+som C++-, Rust- och Python-implementationerna och som `code-gui` använder.
+Starta servern som ovan och anslut sedan med `code-gui` till `127.0.0.1`:
+
+```sh
+python3 ../code-gui/desktop/gui.py 127.0.0.1
+```
+
+Servern känner automatiskt av om klienten är en Java-klient eller en
+protokollv1-klient; gamla Java-klienter behöver ingen ändring. Protokollet
+beskrivs i `../code-gui/protocol/PROTOCOL.md`.
+
 ## Köra enhetstesterna
 | macOS/Linux | Windows |
 |---|---|

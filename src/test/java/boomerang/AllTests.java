@@ -25,6 +25,7 @@ import org.junit.runners.Suite;
         boomerang.network.RemotePlayerControllerTest.class,
         boomerang.network.GameClientTest.class,
         boomerang.network.NetworkGameTest.class,
+        boomerang.network.UiProtocolTest.class,
 })
 public class AllTests {
 }

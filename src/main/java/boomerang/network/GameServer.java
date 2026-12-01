@@ -82,6 +82,13 @@ public final class GameServer {
             }
             events.subscribe(this::logProgress);
             List<PlayerResult> ranking = new Game(edition, seats, new NextPlayerPassing(), events, random).play();
+            for (Connection connection : connections) {
+                try {
+                    connection.finish();
+                } catch (IOException e) {
+                    log.println("Could not send the finish frame to a client: " + e.getMessage());
+                }
+            }
             return ranking;
         } finally {
             connections.forEach(Connection::close);
@@ -92,7 +99,7 @@ public final class GameServer {
     private Connection acceptPlayer(int id) throws IOException {
         log.println("Waiting for player " + id + " to connect...");
         Socket socket = serverSocket.accept();
-        Connection connection = new SocketConnection(socket);
+        Connection connection = Connections.accept(socket);
         try {
             connection.send(new Welcome(id));
             connection.send(new Info("Waiting for all players to connect..."));
